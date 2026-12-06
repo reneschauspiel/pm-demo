@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Abtipp-Rechner · Pro Media Solutions</title>
+<style>
+  :root { --rot:#FF3131; --schwarz:#111; --grau:#5a5a5a; --hell:#f4f4f4; --rosa:#fff0f0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif; color:var(--schwarz); background:#fff; line-height:1.5; }
+  .balken { height:8px; background:var(--rot); }
+  main { max-width:640px; margin:0 auto; padding:24px 16px 40px; }
+  header { display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+  header img { width:44px; height:auto; }
+  header span { font-size:14px; color:var(--grau); }
+  h1 { font-size:28px; line-height:1.2; margin:0 0 8px; }
+  .unter { color:var(--grau); margin:0 0 24px; }
+  label { display:block; font-weight:600; margin:18px 0 6px; }
+  .zeile { display:flex; align-items:center; gap:12px; }
+  input[type=range] { flex:1; accent-color:var(--rot); }
+  output { min-width:84px; text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+  .ergebnis { background:var(--hell); border-left:4px solid var(--rot); padding:18px; margin:28px 0 8px; }
+  .ergebnis .gross { font-size:36px; font-weight:800; color:var(--rot); line-height:1.1; }
+  .ergebnis p { margin:6px 0 0; }
+  .klein { font-size:13px; color:var(--grau); }
+  .cta { background:var(--rosa); border-left:4px solid var(--rot); padding:18px; margin-top:24px; }
+  .cta h2 { font-size:19px; margin:0 0 6px; }
+  .knopf { display:inline-block; background:var(--rot); color:#fff; text-decoration:none; font-weight:700; padding:12px 18px; border-radius:6px; margin:10px 10px 0 0; }
+  .knopf.zweit { background:#fff; color:var(--schwarz); border:1px solid #ccc; }
+  footer { margin-top:32px; font-size:12px; color:var(--grau); }
+  footer a { color:var(--grau); }
+</style>
+</head>
+<body>
+<div class="balken"></div>
+<main>
+  <header>
+    <img src="logo.png" alt="Pro Media Solutions">
+    <span>Pro Media Solutions · Büroarbeit automatisiert</span>
+  </header>
+
+  <h1>Was kostet Abtippen bei Ihnen?</h1>
+  <p class="unter" id="unter">Schieben Sie die Regler auf Ihre Werte. Es wird nichts gespeichert.</p>
+
+  <label for="anzahl" id="anzahl-label">Vorgänge pro Tag, die von Hand übertragen werden</label>
+  <div class="zeile"><input type="range" id="anzahl" min="1" max="100" step="1"><output id="anzahl-w"></output></div>
+
+  <label for="minuten">Minuten pro Vorgang</label>
+  <div class="zeile"><input type="range" id="minuten" min="1" max="45" step="1"><output id="minuten-w"></output></div>
+
+  <label for="satz">Vollkosten pro Stunde (Lohn + Nebenkosten)</label>
+  <div class="zeile"><input type="range" id="satz" min="25" max="100" step="1"><output id="satz-w"></output></div>
+
+  <div class="ergebnis">
+    <div class="klein">Das kostet Sie das Abtippen im Jahr (220 Arbeitstage):</div>
+    <div class="gross" id="kosten"></div>
+    <p id="stunden"></p>
+    <p><b>Davon realistisch automatisierbar (60–80 %): <span id="spar"></span></b></p>
+  </div>
+  <p class="klein">Schätzung. Die eingesparte Zeit fließt in Kunden, Angebote und Wachstum, niemand verliert seinen Arbeitsplatz.</p>
+
+  <div class="cta">
+    <h2>Wollen Sie wissen, was davon bei Ihnen geht?</h2>
+    <p>Im kostenlosen 15-Minuten-Engpass-Check schauen wir auf einen Ihrer Abläufe. Sie bekommen eine ehrliche Einschätzung, auch wenn es sich nicht lohnt.</p>
+    <a class="knopf" id="mail" href="mailto:rene.schleinkofer@promediasolutions.de?subject=Engpass-Check">Engpass-Check anfragen</a>
+    <a class="knopf zweit" href="tel:+4915256130627">0152 5613 0627</a>
+    <p style="margin:14px 0 0"><a id="web" href="https://www.promediasolutions.de/">Mehr über Pro Media Solutions →</a></p>
+  </div>
+
+  <footer>
+    Pro Media Solutions · Inh. René Schleinkofer · Ritzerstraße 8 · 91054 Erlangen ·
+    <a href="https://www.promediasolutions.de/impressum">Impressum</a> ·
+    <a href="https://www.promediasolutions.de/datenschutz">Datenschutz</a>
+  </footer>
+</main>
+<script>
+  // Startwerte je Branche, passend zur Beispielrechnung im Leitfaden (mehrwert/inhalte.py)
+  const SEG = {
+    elektro:   { anzahl:12, minuten:15, satz:55, was:"Angebote, Stundenzettel und Materialscheine pro Tag" },
+    fertigung: { anzahl:20, minuten:10, satz:50, was:"Bestellungen, Anfragen und Lieferanten-ABs pro Tag" },
+    handel:    { anzahl:40, minuten:6,  satz:45, was:"Bestellungen und Preisanfragen pro Tag" },
+    logistik:  { anzahl:30, minuten:6,  satz:50, was:"Transportaufträge und Statusanfragen pro Tag" },
+    bau:       { anzahl:25, minuten:8,  satz:50, was:"Lieferscheine, Rechnungen und Stundenzettel pro Tag" },
+  };
+  const q = new URLSearchParams(location.search);
+  const sauber = v => (v || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
+  const b = SEG[sauber(q.get("b"))] ? sauber(q.get("b")) : "fertigung";
+  const firma = sauber(q.get("f"));
+  const s = SEG[b];
+  document.getElementById("anzahl-label").textContent = s.was;
+
+  // Weiterführende Links tragen die Firmenkennung, damit die Website-Statistik den Klick zuordnen kann
+  const web = new URL("https://www.promediasolutions.de/");
+  Object.entries({ utm_source:"rechner", utm_medium:"web", utm_campaign:b, utm_content:firma || "unbekannt" })
+    .forEach(([k, v]) => web.searchParams.set(k, v));
+  document.getElementById("web").href = web.toString();
+
+  const fmt = n => n.toLocaleString("de-DE", { maximumFractionDigits:0 });
+  const felder = ["anzahl", "minuten", "satz"];
+  felder.forEach(id => { document.getElementById(id).value = s[id]; document.getElementById(id).addEventListener("input", rechne); });
+
+  function rechne() {
+    const [a, m, h] = felder.map(id => Number(document.getElementById(id).value));
+    document.getElementById("anzahl-w").textContent = a;
+    document.getElementById("minuten-w").textContent = m + " Min.";
+    document.getElementById("satz-w").textContent = h + " €";
+    const std = a * m / 60 * 220, kosten = std * h;
+    document.getElementById("kosten").textContent = fmt(kosten) + " €";
+    document.getElementById("stunden").textContent = fmt(std) + " Stunden im Jahr, das sind rund " + (std / 1600).toLocaleString("de-DE", { maximumFractionDigits:1 }) + " Vollzeitstellen.";
+    document.getElementById("spar").textContent = fmt(kosten * 0.6) + " – " + fmt(kosten * 0.8) + " €";
+    const betreff = "Engpass-Check (Rechner: " + fmt(kosten) + " € pro Jahr)";
+    document.getElementById("mail").href = "mailto:rene.schleinkofer@promediasolutions.de?subject=" + encodeURIComponent(betreff);
+  }
+  rechne();
+</script>
+</body>
+</html>
