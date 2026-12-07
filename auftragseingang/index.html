@@ -7,6 +7,7 @@
 <title>Bestellung rein, Excel raus – Demo von Pro Media Solutions</title>
 <meta property="og:title" content="Bestellung rein, Excel raus: Auftragseingang automatisch (Demo, 75 Sek.)">
 <meta property="og:image" content="vorschau.jpg">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="7509472d-e1d4-490b-b0a6-76d445a7f93e"></script>
 <style>
   body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: #111; background: #f6f6f6; line-height: 1.55; }
   .wrap { max-width: 880px; margin: 0 auto; padding: 28px 20px 40px; }
@@ -29,10 +30,22 @@
   <div class="box">
     <b>Jetzt mit Ihrem eigenen Beleg?</b>
     Schicken Sie mir eine echte Bestellung, Anfrage oder Auftragsbestätigung als PDF (gern geschwärzt). Sie bekommen kostenlos ein kurzes Video, in dem genau Ihr Beleg automatisch in Ihrer Liste landet. Unverbindlich, ohne Termin.<br>
-    <a class="knopf" href="mailto:rene.schleinkofer@promediasolutions.de?subject=Mein%20Beleg%20f%C3%BCr%20die%20Demo">PDF per Mail schicken</a>
-    &nbsp; oder anrufen: <a href="tel:+4915256130627">0152 5613 0627</a>
+    <a class="knopf" data-umami-event="demo-pdf-mail" href="mailto:rene.schleinkofer@promediasolutions.de?subject=Mein%20Beleg%20f%C3%BCr%20die%20Demo">PDF per Mail schicken</a>
+    &nbsp; oder anrufen: <a data-umami-event="demo-anruf" href="tel:+4915256130627">0152 5613 0627</a>
   </div>
   <div class="fuss">Alle Firmen und Daten im Video sind fiktiv. René Schleinkofer · Pro Media Solutions · Ritzerstraße 8 · 91054 Erlangen ·
     <a href="https://www.promediasolutions.de/impressum">Impressum</a> · <a href="https://www.promediasolutions.de/datenschutz">Datenschutz</a></div>
-</div></body>
+</div>
+<script>
+  // Firma aus ?f= an Umami-Events hängen: Video gestartet / 50 % / zu Ende, Mail-Button, Anruf
+  const f = new URLSearchParams(location.search).get("f") || "direkt";
+  const ev = (n) => window.umami && umami.track(n, { firma: f });
+  document.querySelectorAll("[data-umami-event]").forEach(a => a.setAttribute("data-umami-event-firma", f));
+  const v = document.querySelector("video"); let halb = false;
+  v.addEventListener("play", () => ev("demo-video-start"), { once: true });
+  v.addEventListener("timeupdate", () => { if (!halb && v.currentTime > v.duration / 2) { halb = true; ev("demo-video-50"); } });
+  v.addEventListener("ended", () => ev("demo-video-ende"));
+  const k = document.querySelector("a.knopf"); k.href = k.href.replace("Demo", "Demo%20(" + encodeURIComponent(f) + ")");
+</script>
+</body>
 </html>
